@@ -1,0 +1,7 @@
+{
+  "name": "Ứng dụng Trợ lý ảo Sryun AI hỗ trợ dạy và học Tiếng Anh 10 dựa trên nền tảng Google Gemini",
+  "description": "Ứng dụng Trợ lý ảo Sryun AI hỗ trợ dạy và học Tiếng Anh 10 dựa trên nền tảng Google Gemini, tích hợp ELA để giải đáp thắc mắc, học từ vựng theo chủ đề và tham gia các trò chơi mini-game hấp dẫn.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}

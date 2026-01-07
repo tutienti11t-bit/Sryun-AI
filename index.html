@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#050811">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Sryun AI">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="Ứng dụng Trợ lý ảo Sryun AI hỗ trợ dạy và học Tiếng Anh 10 dựa trên nền tảng Google Gemini">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/4712/4712009.png">
+
+    <title>Ứng dụng Trợ lý ảo Sryun AI hỗ trợ dạy và học Tiếng Anh 10 dựa trên nền tảng Google Gemini</title>
+    
+    <!-- Tailwind CSS (CDN for quick setup, but Vite will handle PostCSS ideally in production) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- External Libs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-mesh: radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                       radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), 
+                       radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #050811;
+            color: #f8fafc;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            /* Prevent pull-to-refresh on mobile for app-like feel */
+            overscroll-behavior-y: none;
+        }
+
+        /* Chỉ áp dụng màu chữ tối cho các khối content thực sự cần tương phản cao */
+        .light-content-area {
+            color: #0f172a !important;
+        }
+        
+        .light-content-area p, .light-content-area h1, .light-content-area h2 {
+            color: #0f172a !important;
+        }
+
+        .mesh-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background-color: #050811;
+            background-image: var(--bg-mesh);
+            filter: blur(100px);
+            opacity: 0.6;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* --- RAINBOW TEXT --- */
+        .text-rainbow {
+            background: linear-gradient(
+                to right, 
+                #ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6, #ef4444
+            );
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            background-size: 200% auto;
+            animation: rainbow-move 3s linear infinite;
+        }
+
+        @keyframes rainbow-move {
+            to { background-position: 200% center; }
+        }
+
+        /* --- CELESTIAL AURA --- */
+        .aura-gold {
+            box-shadow: 0 0 50px rgba(250, 204, 21, 0.2);
+            border-color: rgba(250, 204, 21, 0.5) !important;
+        }
+
+        .aura-fire {
+            box-shadow: 0 0 60px rgba(244, 63, 94, 0.3);
+            border-color: rgba(244, 63, 94, 0.5) !important;
+            animation: soft-pulse 3s infinite;
+        }
+
+        @keyframes soft-pulse {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.02); opacity: 1; }
+        }
+
+        .animate-iridescent {
+            background: linear-gradient(
+                135deg, 
+                rgba(255,255,255,0.1) 0%, 
+                rgba(129,140,248,0.2) 25%, 
+                rgba(244,63,94,0.2) 50%, 
+                rgba(129,140,248,0.2) 75%, 
+                rgba(255,255,255,0.1) 100%
+            );
+            background-size: 400% 400%;
+            animation: move-gradient 8s linear infinite;
+        }
+
+        @keyframes move-gradient {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 400% 50%; }
+        }
+
+        /* --- ACADEMIC SPARKLES --- */
+        .sparkle {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: sparkle-float linear infinite;
+        }
+
+        @keyframes sparkle-float {
+            0% { transform: translateY(0) scale(0) rotate(0deg); opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { transform: translateY(-100vh) scale(1) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        .animate-float { animation: float 4s ease-in-out infinite; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeIn { animation: fadeIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+        @keyframes epic-entry {
+            from { opacity: 0; transform: scale(0.9) translateY(30px); filter: blur(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+        }
+        .animate-epic-entry { animation: epic-entry 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        @keyframes shine-sweep {
+            0% { transform: translateX(-100%) skewX(-15deg); }
+            100% { transform: translateX(200%) skewX(-15deg); }
+        }
+        .animate-shine-sweep { animation: shine-sweep 3s infinite; }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+        
+        @media (max-width: 768px) {
+            .glass-card, [class*="rounded-[3"], [class*="rounded-[4"] { border-radius: 1.5rem !important; }
+            .p-10, .p-12 { padding: 1.5rem !important; }
+            .text-7xl, .text-8xl { font-size: 3.5rem !important; }
+            input, select, textarea { font-size: 16px !important; }
+        }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "vite": "https://esm.sh/vite@^7.3.0",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react": "https://esm.sh/react@^19.2.3",
+    "@google/genai": "https://esm.sh/@google/genai@^1.34.0",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "@vitejs/plugin-react": "https://esm.sh/@vitejs/plugin-react@^5.1.2"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+    <div class="mesh-bg"></div>
+    <div id="root"></div>
+    <!-- Vite Entry Point -->
+    <script type="module" src="/index.tsx"></script>
+</body>
+</html>
